@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Guestbook{% endblock %}
+
+{% block content %}
+<div class="card animate">
+    <h1>Guestbook 📝</h1>
+    <p style="margin-bottom: 1.5rem;">Leave us a message! We'd love to hear from you.</p>
+
+    <form action="/guestbook/sign" method="POST">
+        <input type="text" name="name" placeholder="Your Name" required>
+        <textarea name="message" rows="4" placeholder="Your Message..." required></textarea>
+        <button type="submit" class="btn">Sign Guestbook ✍️</button>
+    </form>
+
+    <!-- CHALLENGE: Add emoji reactions or image uploads! -->
+</div>
+
+<div class="card animate" style="animation-delay: 0.1s;">
+    <h2>Messages ({{ messages|length }}) 💬</h2>
+
+    {% if messages %}
+        <div style="margin-top: 1.5rem;">
+            {% for msg in messages|reverse %}
+            <div style="background: #f5f7fa; padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border-left: 4px solid var(--primary-color);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <strong>{{ msg.name }}</strong>
+                    <span style="color: #888; font-size: 0.9rem;">{{ msg.timestamp }}</span>
+                </div>
+                <p>{{ msg.message }}</p>
+                <!-- CHALLENGE: Add reply functionality! -->
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="color: #888; margin-top: 1rem;">No messages yet. Be the first to sign! 🎉</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // CHALLENGE: Add real-time message updates using the API!
+    // Hint: Use fetch('/api/messages') to get messages
+
+    // CHALLENGE: Add form validation before submit!
+</script>
+{% endblock %}

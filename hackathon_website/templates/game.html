@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Mini Game{% endblock %}
+
+{% block extra_css %}
+<style>
+    .game-container {
+        text-align: center;
+    }
+
+    #game-area {
+        width: 100%;
+        max-width: 400px;
+        height: 400px;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 15px;
+        margin: 1.5rem auto;
+        position: relative;
+        overflow: hidden;
+        cursor: crosshair;
+    }
+
+    .target {
+        width: 50px;
+        height: 50px;
+        background: #ff6b6b;
+        border-radius: 50%;
+        position: absolute;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: transform 0.1s;
+        box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+    }
+
+    .target:hover {
+        transform: scale(1.1);
+    }
+
+    #score-display {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+
+    #timer-display {
+        font-size: 1.5rem;
+        color: #666;
+    }
+
+    .game-stats {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        margin: 1rem 0;
+    }
+
+    #high-score {
+        color: gold;
+    }
+
+    /* CHALLENGE: Add more game styles! */
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card animate game-container">
+    <h1>Click the Targets! 🎯</h1>
+    <p>Click as many targets as you can in 30 seconds!</p>
+
+    <div class="game-stats">
+        <div>
+            <div id="score-display">0</div>
+            <div>Score</div>
+        </div>
+        <div>
+            <div id="timer-display">30</div>
+            <div>Seconds</div>
+        </div>
+        <div>
+            <div id="high-score">0</div>
+            <div>High Score</div>
+        </div>
+    </div>
+
+    <div id="game-area">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 1.2rem;">
+            Click "Start Game" to play!
+        </div>
+    </div>
+
+    <button id="start-btn" class="btn" style="margin-top: 1rem;">Start Game 🚀</button>
+
+    <!-- CHALLENGE: Add difficulty levels! -->
+    <!-- CHALLENGE: Add different target types worth different points! -->
+</div>
+
+<div class="card animate" style="animation-delay: 0.1s;">
+    <h2>How to Play 🎮</h2>
+    <ul style="line-height: 2; margin-left: 1.5rem;">
+        <li>Click "Start Game" to begin</li>
+        <li>Click the red targets as fast as you can</li>
+        <li>Each target gives you 1 point</li>
+        <li>Try to beat your high score!</li>
+    </ul>
+
+    <!-- CHALLENGE: Add leaderboard using the API! -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ============================================
+    // GAME LOGIC - Customize and extend this!
+    // ============================================
+
+    let score = 0;
+    let timeLeft = 30;
+    let gameRunning = false;
+    let timer = null;
+    let highScore = localStorage.getItem('highScore') || 0;
+
+    const gameArea = document.getElementById('game-area');
+    const scoreDisplay = document.getElementById('score-display');
+    const timerDisplay = document.getElementById('timer-display');
+    const highScoreDisplay = document.getElementById('high-score');
+    const startBtn = document.getElementById('start-btn');
+
+    // Display saved high score
+    highScoreDisplay.textContent = highScore;
+
+    // CHALLENGE: Add different emojis for different point values!
+    const targetEmojis = ['🎯', '⭐', '🔥', '💎', '🌟'];
+
+    function createTarget() {
+        if (!gameRunning) return;
+
+        const target = document.createElement('div');
+        target.className = 'target';
+        target.textContent = targetEmojis[Math.floor(Math.random() * targetEmojis.length)];
+
+        // Random position
+        const maxX = gameArea.offsetWidth - 50;
+        const maxY = gameArea.offsetHeight - 50;
+        target.style.left = Math.random() * maxX + 'px';
+        target.style.top = Math.random() * maxY + 'px';
+
+        target.addEventListener('click', () => {
+            if (!gameRunning) return;
+            score++;
+            scoreDisplay.textContent = score;
+            target.remove();
+            createTarget();
+
+            // CHALLENGE: Add sound effects!
+            // CHALLENGE: Add particle effects on click!
+        });
+
+        gameArea.appendChild(target);
+
+        // Target disappears after a while
+        // CHALLENGE: Make this time decrease as the game progresses!
+        setTimeout(() => {
+            if (target.parentNode && gameRunning) {
+                target.remove();
+                createTarget();
+            }
+        }, 2000);
+    }
+
+    function startGame() {
+        // Reset
+        score = 0;
+        timeLeft = 30;
+        gameRunning = true;
+        scoreDisplay.textContent = score;
+        timerDisplay.textContent = timeLeft;
+        gameArea.innerHTML = '';
+        startBtn.disabled = true;
+        startBtn.textContent = 'Game in Progress...';
+
+        // Create initial targets
+        // CHALLENGE: Add more targets for harder difficulty!
+        createTarget();
+        createTarget();
+        createTarget();
+
+        // Start timer
+        timer = setInterval(() => {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }, 1000);
+    }
+
+    function endGame() {
+        gameRunning = false;
+        clearInterval(timer);
+        gameArea.innerHTML = `
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; text-align: center;">
+                <div style="font-size: 2rem; margin-bottom: 1rem;">Game Over!</div>
+                <div style="font-size: 3rem;">🎉 ${score} points 🎉</div>
+            </div>
+        `;
+        startBtn.disabled = false;
+        startBtn.textContent = 'Play Again 🔄';
+
+        // Update high score
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('highScore', highScore);
+            highScoreDisplay.textContent = highScore;
+            // CHALLENGE: Submit high score to server!
+        }
+    }
+
+    startBtn.addEventListener('click', startGame);
+
+    // ============================================
+    // CHALLENGES:
+    // 1. Add power-ups that give bonus points
+    // 2. Add obstacles that subtract points
+    // 3. Create a leaderboard that saves to the server
+    // 4. Add difficulty levels (Easy/Medium/Hard)
+    // 5. Add combo system for quick clicks
+    // ============================================
+</script>
+{% endblock %}
